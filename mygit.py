@@ -1,6 +1,7 @@
 import argparse
 import json
 import os
+import shutil
 from pathlib import Path
 
 from helper import get_head_commit, get_index, get_my_git_root, hash_object, read_object, write_index
@@ -39,7 +40,7 @@ def add_command(args):
             continue
         
         # We store paths relative to the repository root
-        relative_path = filepath.relative_to(my_git_root.parent)
+        relative_path = filepath.resolve().relative_to(my_git_root.parent)
 
         with open(filepath, 'rb') as f:
             content = f.read()
@@ -95,10 +96,14 @@ def push_command(args):
         return
 
     local_commit = get_head_commit()
+    if not local_commit:
+        print("Nothing to push. Make a commit first.")
+        return
 
-    # Simplified: just copy all objects. In a real scenario, we would check for differences.
-    os.system(f"cp -r {my_git_root / 'objects'}/* {remote_path / '.mygit' / 'objects'}/")
-
+    # Use shutil.copytree for platform-independent directory copying.
+    # This is still simplified; a real git would send only necessary objects.
+    shutil.copytree(my_git_root / 'objects', remote_path / '.mygit' / 'objects', dirs_exist_ok=True)
+    
     # Update remote HEAD
     head_path = my_git_root / "HEAD"
     ref_path_str = head_path.read_text().strip().split(" ")[1]
@@ -117,8 +122,8 @@ def pull_command(args):
     remote_path = my_git_root.parent / remote_url
 
     # 1. Fetch: Copy remote objects and get remote HEAD
-    os.system(f"cp -r {remote_path / '.mygit' / 'objects'}/* {my_git_root / 'objects'}/")
-
+    shutil.copytree(remote_path / '.mygit' / 'objects', my_git_root / 'objects', dirs_exist_ok=True)
+    
     head_path = my_git_root / "HEAD"
     ref_path_str = head_path.read_text().strip().split(" ")[1]
     remote_ref_path = remote_path / ".mygit" / ref_path_str
@@ -179,7 +184,7 @@ def main():
 
     # Pull command
     parser_pull = subparsers.add_parser("pull", help="Pull changes from the remote repository")
-    parser_push.set_defaults(func=pull_command)
+    parser_pull.set_defaults(func=pull_command)
 
     args = parser.parse_args()
     args.func(args)

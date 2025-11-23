@@ -2,7 +2,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from compression import zlib
+import zlib
 
 
 def get_my_git_root():
