@@ -33,4 +33,47 @@ Remote Simulation:
 To demonstrate the push and pull functionality without network complexity, a "remote" is simulated as another directory on the local filesystem. The commands work by copying object files between the local and remote .mygit directories and updating the appropriate reference files.
 This project serves as an excellent tool for anyone looking to understand the powerful yet simple ideas that make modern version control possible.
 
+1. Setup your environment
+  # Create a directory for our remote and local repos
+  mkdir vcs_project && cd vcs_project
+  
+  # Create a "remote" repository
+  mkdir remote.git && cd remote.git
+  python3 ../myvcs.py init
+  cd ..
+  
+  # Create our local repository
+  mkdir local_repo && cd local_repo
+  python3 ../myvcs.py init
+
+2. Make some changes
+   # In local_repo
+    echo "Hello World" > file1.txt
+    python3 ../myvcs.py add file1.txt
+    # Output: Added 'file1.txt' to index.
+    
+    python3 ../myvcs.py commit -m "Initial commit"
+    # Output: [main 1a2b3c4] Initial commit
+
+3. Push to remote
+   # In local_repo
+    python3 ../myvcs.py push
+    # Output: Pushed to ../remote.git
+
+4. Simulate another use pulling
+  # Let's create another clone
+  cd ..
+  mkdir another_local && cd another_local
+  python3 ../myvcs.py init
+  
+  # Pull the changes from the remote
+  python3 ../myvcs.py pull
+  # Output: Updated file1.txt
+  #         Pulled and merged changes.
+  
+  # Check that the file is there
+  cat file1.txt
+  # Output: Hello World
+
+
 
